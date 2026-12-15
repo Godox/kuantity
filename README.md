@@ -1,19 +1,33 @@
-[![official project](http://jb.gg/badges/official.svg)](https://github.com/JetBrains#jetbrains-on-github)
+# measure-units
 
-# Multiplatform library template
+Kotlin Multiplatform library for representing measure units.
 
-## What is it?
+## Modules
 
-This repository contains a simple library project, intended to demonstrate a [Kotlin Multiplatform](https://kotlinlang.org/docs/multiplatform.html) library that is deployable to [Maven Central](https://central.sonatype.com/).
+- `:core` — abstract framework.
+- `:velocity` — Velocity measure (depends on `:core`).
 
-The library has only one function: generate the [Fibonacci sequence](https://en.wikipedia.org/wiki/Fibonacci_sequence) starting from platform-provided numbers. Also, it has a test for each platform just to be sure that tests run.
+## Core abstractions (`io.github.godox.kuantity.core`)
 
-Note that no other actions or tools usually required for the library development are set up, such as [tracking of backwards compatibility](https://kotlinlang.org/docs/jvm-api-guidelines-backward-compatibility.html#tools-designed-to-enforce-backward-compatibility), explicit API mode, licensing, contribution guideline, code of conduct and others. You can find a guide for best practices for designing Kotlin libraries [here](https://kotlinlang.org/docs/api-guidelines-introduction.html).
+- `MeasureType` — declare a dimension (e.g. Velocity).
+- `UnitDeclaration<M>` — declare a unit belonging to measure `M`.
+- `Quantity<U>` — a value paired with a unit (`U` is the concrete unit type).
 
-## Guide
+## Velocity (`io.github.godox.kuantity.velocity`)
 
-Please find the detailed guide [here](https://www.jetbrains.com/help/kotlin-multiplatform-dev/multiplatform-publish-libraries.html).
+Only `Velocity` is implemented for now (`Speed` typealias). Units: `MetersPerSecond`, `KilometersPerHour`, `MilesPerHour`. Each measure's companion object is named `MeasureType`.
 
-# Other resources
-* [Publishing via the Central Portal](https://central.sonatype.org/publish-ea/publish-ea-guide/)
-* [Gradle Maven Publish Plugin \- Publishing to Maven Central](https://vanniktech.github.io/gradle-maven-publish-plugin/central/)
+```kotlin
+val v = 10.0.kmh                       // Quantity<KilometersPerHour>
+val inMps: Quantity<MetersPerSecond> = v.convertTo(MetersPerSecond)
+val x = MilesPerHour(5.2)               // Quantity<UnitDeclaration<...>>
+```
+
+## Serialization
+
+`Quantity` is serializable with kotlinx.serialization via [QuantitySerializer], which writes
+`value`, `unit` symbol and `measure` name, resolving the unit through [MeasureRegistry].
+
+## Platforms
+
+JVM, JS, Wasm, and all major Native targets.
